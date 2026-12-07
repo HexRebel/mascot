@@ -64,7 +64,7 @@ Enter prototypes index or name to convert (can be comma-separated or A to conver
   (`HoldOntoWall`) rather than letting go.
 - A figure with an `Appear` behavior (frequency 0) starts on the floor and plays it when it is summoned
   without a place (`mascot summon Robo`, Super+M) or comes back after the screen was off: Robo peeks out of a
-  hole for a moment. One without it falls from the top as before.
+  hole for a moment, the owl climbs out of a tree stump and waves. One without it falls from the top as before.
 - A figure can hide an easter egg: an `EasterEgg` behavior (frequency 0, so it is never picked) plays
   once when the mascot is clicked quickly many times on the floor. Robo has one; try it.
 - A figure with a `Woken` behavior (frequency 0) plays it once when it is woken up on the floor (`mascot wake`,

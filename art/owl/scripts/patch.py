@@ -6,7 +6,8 @@ in Mascot's repo):
 - Chatter (talk: head tilted, a wing on its chin, a light bulb), Snooze (asleep), NewMessage (holding up a scroll)
 - seven things it does now and then on the floor (Whistle, Wave, Gem, Stones, Read, Graduate, Happy)
 - what it does while a tool runs and for events (see mascot_chat_doing() in src/mascot.c); the ones it has no
-  image for (FullPower, Appear) are left out, and mascotd falls back to Talk or SitDown
+  image for are left out, and mascotd falls back to Talk or SitDown
+- Appear (summoned): climbs out of a tree stump and waves (138-142)
 - dangles whenever it is held up, never pulls itself up
 - on its branch in the screen's side it chats, sleeps and shows the tools there (the *OnWall behaviors)
 
@@ -108,6 +109,9 @@ POSES = {"Laurel": 78, "Glasses": 81, "Scroll": 82, "Watch": 83, "Magnify": 84, 
          "Pilot": 132}  # owl2.png row 2 column 5: a pilot's cap and goggles, the CPU on full power
 LONGER = {"Stones": 200, "Read": 200}  # ticks (a pose is 100, about 4 s)
 actions += [action(name, "Animate", [frame(n, LONGER.get(name, 100))]) for name, n in {**FUN, **POSES}.items()]
+# Summoned: out of the stump (owl-spawn.png cells 1, 2, 3, 6, 7): ear tufts, the head, its eyes, wings on the rim,
+# a wave; about 3 s, then it stands on the floor (as Robo after its hole)
+actions.append(action("Emerge", "Animate", [frame(138, 8), frame(139, 8), frame(140, 12), frame(141, 20), frame(142, 25)]))
 # On its branch in the screen's (or a window's) side, 101-120 (owl-branch*.png): mascotd plays "<behavior>OnWall"
 # there instead of waiting until it lands (mascot_behavior_here() in src/mascot.c), so it chats, sleeps and shows
 # the tools sitting on its branch (the user's idea, 6 Nov)
@@ -159,7 +163,7 @@ floor["next_behavior_list_count"] = len(floor["next_behavior_list"])
 TOOLS = {"Todo": "Scroll", "Reminder": "Watch", "Files": "Magnify", "Image": "Magnify", "Search": "Magnify",
          "Shell": "Wand", "Sleepy": "Drowsy", "System": "Glasses", "Machine": "Glasses", "Power": "Glasses",
          "Love": "Shy", "Weather": "Globe", "Rain": "Umbrella", "Snow": "Snowcap", "Warm": "Thermometer", "Cold": "Shiver", "Unsure": "Puzzled", "Done": "Cheer", "Failed": "Startled", "Alarm": "Alarm",
-         "Quiet": "SwitchedOff", "EasterEgg": "Laurel", "FullPower": "Pilot"}
+         "Quiet": "SwitchedOff", "EasterEgg": "Laurel", "FullPower": "Pilot", "Appear": "Emerge"}
 for name, act in TOOLS.items():
     behavior(name, act, 0, True)
 for name in ON_WALL:

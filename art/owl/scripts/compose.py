@@ -232,6 +232,61 @@ air = as_drawn("owl-flap3.png", FLAP_CELLS, 14, FLY_GROW)
 falling = as_drawn("owl-flap3.png", (1,), 0, FLY_GROW)[0]
 gliding = air[FLAP_CELLS.index(3)]
 print("flying grown", round(FLY_GROW, 3))
+# Summoned (Appear): owl-spawn.png (the user's "spawn3.png", 7 Dec, Nano Banana from skabelon-stub.png: the stump of "spawn.png" cell 1, emptied, in all nine cells), 3x3: climbing out of a tree stump's
+# hollow. The stump is drawn the same in every cell, so like as_drawn(): every cell cut out of the same box and scaled
+# by one factor (the head in cell 6 as wide as standing still's), the stump's middle at the canvas's middle and its
+# foot on the bottom; nothing measured per cell, only the owl moves. Not recoloured: that would turn the stump too
+SPAWN_CELLS = (1, 2, 3, 6, 7)  # ear tufts, eyes, the head, wings on the rim, a wave (the user's choice)
+
+
+def stump_head_width(im):
+    """head_width() for an owl in the stump: no feet, so the beak is all the yellow there is"""
+    a = np.asarray(im).astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys, xs = np.nonzero((a[..., 3] == 255) & (r > 180) & (b < 100) & (r - b > 100))
+    bx, by = round(xs.mean()), round(ys.mean())
+    solid = a[..., 3] > 60
+    top = np.nonzero(solid[:, bx])[0].min()
+    row = solid[by - round((by - top) * 0.37)]
+    left = right = bx
+    while left > 0 and row[left - 1]:
+        left -= 1
+    while right < len(row) - 1 and row[right + 1]:
+        right += 1
+    return right - left + 1
+
+
+def no_front_hole(im):
+    """The stump's round hole in its front, painted over with its bark (the user, 7 Dec: odd, as the owl climbs out
+    of the top). The template put the stump in the same place in every cell: the hole is at (345, 501), 96 px, in
+    the sheet's first cell; a cell() is cropped 8 px in. Two grain lines like the bark's own"""
+    im = im.copy()
+    d = ImageDraw.Draw(im)
+    x, y, r = 345 - 8, 501 - 8, 118  # the hole, its outline and the light edge under it
+    d.ellipse((x - r, y - r, x + r, y + r), fill=(128, 80, 51))
+    for dx, top, bottom in ((-40, -70, 60), (35, -30, 90)):
+        d.line((x + dx, y + top, x + dx + 6, y + bottom), fill=(93, 50, 33), width=6)
+    return im
+
+
+def spawned():
+    drawn = {n: cell("owl-spawn.png", 3, (n - 1) // 3, (n - 1) % 3) for n in SPAWN_CELLS}
+    drawn = {n: (no_front_hole(im), w) for n, (im, w) in drawn.items()}
+    full = cut(drawn[6][0])
+    ORIGINAL[id(full)] = drawn[6][1]
+    grow = head_width(SMALL_STANDING) / stump_head_width(small(full))
+    ims = []
+    for n in SPAWN_CELLS:
+        im, w = drawn[n]
+        im = cut(im, crop=False)
+        f = UNIT / w * grow
+        ims.append(im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS))
+    boxes = [im.getbbox() for im in ims]
+    box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+    print("spawn grown", round(grow, 3), "size", box[2] - box[0], box[3] - box[1])
+    return [im.crop(box) for im in ims]
+
+
 def placed(im, grow):
     """A pose drawn another size than owl0 (its own sheet), grown by `grow` and not fitted into 128 (an umbrella, a
     branch): the beak as far right of the middle as standing still, so it does not jump aside"""
@@ -451,6 +506,7 @@ frames = {
     100: stand(owl2[8]),   # dizzy, spiral eyes: now and then on the floor (Dizzy, like Happy)
     99: stand(owl2[7]),    # startled, wings out: the answer failed (the user's choice, 6 Nov: not the X eyes, 87)
     93: stand(owl2[2]),    # a wink, whistling (not used yet)
+    **dict(zip(range(138, 143), spawned())),  # summoned: out of the stump (Appear)
     132: stand(owl2[11]),  # a pilot's cap and goggles: the CPU on full power (FullPower; on its branch 131)
 }
 for n in (12, 13, 14, 23, 24, 25, 38, 39, 40, 41, 42, 43, 44, 45, 46, 49, 50, 51, 52, 53, 54, 55):
