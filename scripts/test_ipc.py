@@ -319,8 +319,11 @@ int main(int argc, char** argv)
     close(pipefd[1]);
     char begun[4096];
     if (read(pipefd[0], begun, sizeof(begun)) <= 0) return 3;
-    // mascot export stopped with Ctrl-C while mascotd writes the pack to its pipe
-    close(pipefd[0]);
+    // mascot export stopped with Ctrl-C while mascotd writes the pack to its pipe, or (argv[2]) stopped while
+    // the pipe's reader lives on and reads no more: mascotd waited in write() for good
+    int stalled = argc > 2;
+    if (!stalled) close(pipefd[0]);
+    else usleep(500000);  // until the pipe is full and mascotd waits to write in the middle of a file
     protocol_disconnect_client(client);
     ipc_destroy_connector(connector);
     struct timespec deadline;
@@ -331,6 +334,7 @@ int main(int argc, char** argv)
         return 1;
     }
     usleep(200000);  // it frees the export
+    if (stalled) close(pipefd[0]);
     close(prototype.path_fd);
     close(sv[1]);
     close(epfd);
@@ -539,6 +543,9 @@ class Transfers(unittest.TestCase):
             binary = build_driver(tmp, EXPORT_DRIVER, PROTOCOL, ("-larchive",))
             self.assertTrue(os.path.isfile(binary), binary)
             out = run_driver(binary, pack)
+            self.assertEqual((out.returncode, out.stdout), (0, "still running\n"), out.stderr[-3000:])
+            # mascot export | a reader that stops reading, then Ctrl-C (the 0.8.1 review)
+            out = run_driver(binary, pack, "stalled")
             self.assertEqual((out.returncode, out.stdout), (0, "still running\n"), out.stderr[-3000:])
         with open(os.path.join(ROOT, "src", "mascotd.c")) as f:
             self.assertIn("signal(SIGPIPE, SIG_IGN);", f.read())

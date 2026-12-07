@@ -3,6 +3,13 @@
 Mascot's versions (`mascotd --version`). Mascot is a fork of
 [wl_shimeji](https://github.com/CluelessCatBurger/wl_shimeji), which was at 0.0.2 when it forked.
 
+## Unreleased
+
+- `last_commands` checks a long line of the shell history in linear time: `://x` repeated 20000 times took 3 s.
+- `mascot prototypes export` to a pipe (a FIFO, `/dev/stdout`) gives a whole pack: the last file was cut short.
+  And an export to a pipe whose reader stops reading ends when `mascot` is stopped; mascotd's export thread
+  waited to write for good.
+
 ## 0.8.2 (2026-11-11)
 
 - Security: in a log message, a secret's value that starts with an auth scheme (`Basic`, `Bearer`, `Token`,

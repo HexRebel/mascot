@@ -20,6 +20,7 @@
 #include <archive_entry.h>
 #include <io.h>
 #include <stdatomic.h>
+#include <poll.h>
 
 static struct protocol_server_state* server_state = NULL;
 
@@ -1089,6 +1090,35 @@ static void _add_file_to_archive(struct archive *a, int atfd, const char *rel_pa
     close(fd);
 }
 
+// Writes for an export. A pipe whose reader lives but does not read would block write() for good, with the
+// thread and its prototype: wait for room a second at a time instead, give up once the client is gone, and
+// write at most PIPE_BUF at once, which a pipe with room takes without blocking. A file always has room
+static ssize_t export_write(protocol_export_t* export, const void* data, size_t size)
+{
+    size_t written = 0;
+    while (written < size) {
+        if (atomic_load(&export->cancelled)) return -1;
+        struct pollfd room = {.fd = export->target_descriptor, .events = POLLOUT};
+        int ready = poll(&room, 1, 1000);
+        if (ready < 0 && errno == EINTR) continue;
+        if (ready < 0 || (ready && !(room.revents & POLLOUT))) return -1;
+        if (!ready) continue;
+        size_t chunk = size - written < PIPE_BUF ? size - written : PIPE_BUF;
+        ssize_t result = write(export->target_descriptor, (const char*)data + written, chunk);
+        if (result < 0 && errno == EINTR) continue;
+        if (result <= 0) return -1;
+        written += result;
+    }
+    return written;
+}
+
+static la_ssize_t export_archive_write(struct archive* archive, void* data, const void* buffer, size_t size)
+{
+    ssize_t written = export_write(data, buffer, size);
+    if (written < 0) archive_set_error(archive, EPIPE, "export stopped");
+    return written;
+}
+
 void* protocol_export_thread(void* arg)
 {
     protocol_export_t* export = arg;
@@ -1111,14 +1141,15 @@ void* protocol_export_thread(void* arg)
     memcpy(&header[bytes_written], version_str, verlen);
     bytes_written += verlen;
 
-    write(export->target_descriptor, header, 512);
+    export_write(export, header, 512);
 
     struct archive* writer = archive_write_new();
 
     archive_write_set_format_pax_restricted(writer);
     archive_write_add_filter_zstd(writer);
 
-    archive_write_open_fd(writer, export->target_descriptor);
+    archive_write_set_bytes_in_last_block(writer, 1);  // No padding, as archive_write_open_fd gave a file
+    archive_write_open2(writer, export, NULL, export_archive_write, NULL, NULL);
 
     _add_directory_to_archive(writer, prototype->path_fd, ".", &export->cancelled);
 
