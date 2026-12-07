@@ -1187,6 +1187,11 @@ def wlshm_adjusted(path: str, no_climb: bool, talk: str | None, sleep: str | Non
     names = list(by_path)
     budget = WlshmBudget()
     manifest = json.loads(budget.read(source, by_path["manifest.json"])) if "manifest.json" in by_path else {}
+    if not isinstance(manifest, dict):
+        raise ValueError("manifest.json is not an object")
+    for key in ("name", "display_name", "version", "behaviors", "actions", "assets"):
+        if key in manifest and not isinstance(manifest[key], str):
+            raise ValueError(f"manifest.json: {key} is not text")
     behaviors_name = pack_path(manifest.get("behaviors", "behaviors.json"))
     actions_name = pack_path(manifest.get("actions", "actions.json"))
     for needed in (behaviors_name, actions_name):

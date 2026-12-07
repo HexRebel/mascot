@@ -287,6 +287,13 @@ class Cli(unittest.TestCase):
         out.close()
         self.assertEqual(manifest["name"], "Shimeji.Bad")
 
+    def test_odd_manifest_refused(self):
+        # A manifest that is a list, or whose behaviors/actions are no text, gave a traceback (the 0.8.1 review)
+        for manifest in ([], "x", {"behaviors": 1}, {"actions": ["a"]}, {"assets": {}}, {"version": 1},
+                         {"name": None}, {"display_name": 2}):
+            with self.assertRaises(ValueError, msg=manifest):
+                self.adjusted({"manifest.json": json.dumps(manifest).encode()})
+
     def test_traversal_refused(self):
         for bad in ("../../.bashrc", "/home/u/.bashrc", "assets/../../x", ".."):
             with self.assertRaises(ValueError, msg=bad):
