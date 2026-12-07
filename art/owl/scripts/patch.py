@@ -120,7 +120,7 @@ ON_WALL = {
     "ImageOnWall": [(109, 100)], "SearchOnWall": [(109, 100)], "WeatherOnWall": [(110, 100)],
     "SleepyOnWall": [(111, 100)], "SystemOnWall": [(112, 100)], "MachineOnWall": [(112, 100)],
     "PowerOnWall": [(112, 100)], "LoveOnWall": [(114, 100)], "DoneOnWall": [(115, 100)],
-    "FailedOnWall": [(116, 100)], "UnsureOnWall": [(117, 100)], "AlarmOnWall": [(118, 100)],
+    "FailedOnWall": [(116, 100)], "UnsureOnWall": [(117, 100)], "AlarmOnWall": [(108, 100)],
     "ColdOnWall": [(119, 100)], "ShellOnWall": [(120, 100)],
     "FullPowerOnWall": [(131, 100)],
 }

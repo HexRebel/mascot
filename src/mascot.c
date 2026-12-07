@@ -965,6 +965,17 @@ static void mascot_chat_switch(struct mascot *mascot,
     mascot_set_behavior(mascot, here);
 }
 
+// Whether the mascot can sit and chat where it is now: on the floor, or on a
+// wall with a SitDownOnWall (the owl on its branch); not while dragged
+bool mascot_chats_here(struct mascot *mascot) {
+  pthread_mutex_lock(&mascot->tick_lock);
+  bool here = mascot_behavior_here(
+                  mascot, mascot_prototype_behavior_by_name(mascot->prototype,
+                                                            "SitDown")) != NULL;
+  pthread_mutex_unlock(&mascot->tick_lock);
+  return here;
+}
+
 bool mascot_chat_hold(struct mascot *mascot, bool hold) {
   pthread_mutex_lock(&mascot->tick_lock);
   mascot->chat_talking = false;

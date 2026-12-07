@@ -855,8 +855,8 @@ static struct mascot* chat_random_mascot(void)
 
 // Lets a mascot say something, the one line names ("mascot":N) or else a random
 // one: the bubble opens without taking the keyboard (see "remark" in
-// docs/protocol.md). Not while the bubble is open, nor at a mascot off the floor
-// or asleep
+// docs/protocol.md). Not while the bubble is open, nor at a mascot asleep or
+// off the floor (on a wall only if it can chat there, see mascot_chats_here())
 static bool chat_remark(const char* line)
 {
     if (!client_count || held_mascot_id != -1) return false;
@@ -873,8 +873,10 @@ static bool chat_remark(const char* line)
     if (!mascot) mascot = chat_random_mascot();
     if (!mascot) return false;
     // The bubble stays where it opens: not at a mascot that is falling (e.g.
-    // just summoned) or being dragged; the bubble asks again in a moment
-    if (mascot->dragged || mascot_get_border_type(mascot) != environment_border_type_floor) return false;
+    // just summoned) or being dragged, nor at one on a wall that would let go to
+    // sit down; the bubble asks again in a moment. The owl on its branch can: a
+    // reminder due while it sat there was never shown
+    if (!mascot_chats_here(mascot)) return false;
     environment_t* env = mascot->environment;
     INFO("<Mascot:%s:%u> Saying something on its own", mascot->prototype->name, mascot->id);
     return chat_announce(mascot, env, mascot->X->value.i, environment_workarea_height(env) - mascot->Y->value.i,

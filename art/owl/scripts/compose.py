@@ -480,7 +480,7 @@ frames.update({
     115: branch2(35),   # wings up: a todo done
     116: branch2(15),   # eyes shut, a wing to its face: the answer failed
     117: branch2(4),    # worried: found nothing to go on
-    118: branch2(18),   # startled, beak open: a reminder is due
+    118: branch2(18),   # startled, beak open (not used: a reminder due shows the watch, 108; the user, 7 Dec)
     119: branch2(24),   # shivering: cold
     120: branch2(16),   # the star: magic, your last commands
     # Sitting on its branch, now and then a small movement (the Branch* behaviors in patch.py)
