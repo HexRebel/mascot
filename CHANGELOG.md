@@ -7,6 +7,7 @@ Mascot's versions (`mascotd --version`). Mascot is a fork of
 
 - A reminder due while the owl sits on its branch in the screen's side is shown: the bubble opens there and the
   owl holds up its pocket watch. Before, the bubble waited for it to land, and it never did.
+- Robo sheds a tear when he is sent away, then goes (an action named `Dismissed`, which mascotd plays first).
 - Robo is grumpy for a moment when he is woken up. Any figure can do it with a `Woken` behavior; see
   docs/mascots.md.
 - `last_commands` checks a long line of the shell history in linear time: `://x` repeated 20000 times took 3 s.

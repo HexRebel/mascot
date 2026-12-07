@@ -2,7 +2,7 @@
 eleven things it does now and then on the floor (Hologram, Tinker, OpenChest, Giggle, Wink,
 Meditate, Wave, Shades, Hearts, Wonder, Binoculars), what it does while a tool runs (Todo, Reminder, Weather, Files, Image, Search, Shell, Sleepy, System,
 Machine), Unsure (a system tool found nothing to go on), Done (a todo is done), Failed (an answer failed), Alarm
-(a reminder that is due), EasterEgg (tapped quickly many times), Power (checking how the CPU runs), FullPower
+(a reminder that is due), Dismissed (sent away: a tear), EasterEgg (tapped quickly many times), Power (checking how the CPU runs), FullPower
 (it runs on performance), Cold (the weather feels freezing), Rain, Snow and Warm (the weather), Love (thanks or a compliment), Woken (woken up: grumpy) and Appear (summoned: peeks out of a hole),
 makes it hover (Walk/Run/Dash/Creep lean in the glide, bobbing 1, 2, 3, 2), Quiet (switched off), no pulling
 itself up, look straight ahead when it stands still (60) and dangle whenever it is held up. Its personality
@@ -48,6 +48,11 @@ actions += [
     # Asleep for a while (Quiet): switched off, grey (see mascot_sleep())
     action("SwitchedOff", "Stay", [frame(86, 250)]),
 ]
+# Sent away: a tear, about 1.5 s, then it is gone. mascotd plays an action named Dismissed (Embedded, Dispose)
+# before it removes a mascot (ALLOW_DISMISS_ANIMATIONS, on by default)
+sad = action("Dismissed", "Embedded", [frame(87, 38)])
+sad.update(embedded_type="Dispose", border_type="Any")
+actions.append(sad)
 # It leans in the glide, bobbing; creeping too (else it blinked between the glide and the sleepy rest, 20/21)
 bob = {"Walk": [1, 2, 3, 2], "Run": [1, 2, 3, 2], "Dash": [1, 2, 3, 2], "Creep": [1, 2, 3, 2]}
 for a in actions:
