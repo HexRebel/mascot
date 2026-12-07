@@ -1116,7 +1116,7 @@ def history_entries(shell, text):
 
 # Commands that may hold a password, key or token: the model never sees them
 SECRET_WORDS = re.compile(r"pass(wd|word)?\b|secret|token|api[_-]?key|apikey|auth|bearer|credential|private[_-]?key"
-                          r"|\b(gpg|pass|ssh-add|age|openssl)\b|-p\S|--password|://[^/\s:]+:[^@\s]+@", re.I)
+                          r"|\b(gpg|pass|ssh-add|age|openssl)\b|-p\S|--password|://[^/\s:]+:[^/@\s]+@", re.I)
 RANDOM_LOOKING = re.compile(r"[A-Za-z0-9+/_=-]{32,}")
 
 

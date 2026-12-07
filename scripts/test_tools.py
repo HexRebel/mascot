@@ -457,6 +457,12 @@ class Files(unittest.TestCase):
             started = time.monotonic()
             self.tool("search_file", {"path": "~/slow.txt", "text": "nowhere"})
             self.assertLess(time.monotonic() - started, 3, name)
+        # last_commands looks at each line of the user's own history: a long one took 3 s (the 0.8.1 review)
+        for name, line in {"urls": "://x" * 20000, "url and colons": "://x:" + "/:" * 20000}.items():
+            started = time.monotonic()
+            tools.looks_secret(line)
+            self.assertLess(time.monotonic() - started, 1, name)
+        self.assertTrue(tools.looks_secret("git clone https://me:hunter2@example.org/repo"))
         # A whole MiB of them, as search_file reads
         self.write("slow.txt", "\n".join(slow.values())[:1024 * 1024] + "\n")
         started = time.monotonic()
