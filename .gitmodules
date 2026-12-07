@@ -7,6 +7,7 @@
 [submodule "src/shimejictl/qoi"]
 	path = src/mascotctl/qoi
 	url = https://github.com/mathpn/py-qoi
+	ignore = untracked
 [submodule "src/plugins/kwinsupport"]
 	path = src/plugins/kwinsupport
 	url = https://github.com/CluelessCatBurger/wl_shimeji.kwinsupport
