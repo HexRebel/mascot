@@ -103,7 +103,7 @@ def anchored(node):
             anchored(v)
 
 
-MUSIC = {143, 144, 145, 146, 148, 151}  # on its branch too (compose.py)
+MUSIC = {143, 144, 145, 146, 148, 149, 150}  # on its branch too (compose.py)
 FUN = {"Whistle": 73, "Wave": 74, "Gem": 75, "Stones": 76, "Read": 77, "Graduate": 79, "Happy": 80, "Dizzy": 100}
 POSES = {"Laurel": 78, "Glasses": 81, "Scroll": 82, "Watch": 83, "Magnify": 84, "Hearts": 85, "Cheer": 86,
          "Knocked": 87, "Puzzled": 88, "Wand": 91, "Drowsy": 92,
@@ -130,8 +130,9 @@ ON_WALL = {
     "FailedOnWall": [(116, 100)], "UnsureOnWall": [(117, 100)], "AlarmOnWall": [(108, 100)],
     "ColdOnWall": [(119, 100)], "ShellOnWall": [(120, 100)],
     "FullPowerOnWall": [(131, 100)],
-    # Music plays (MPRIS, see mascot_music()): headphones on, to the beat, owl-music.png cells 1, 2, 4, 3, 1, 6, 9
-    "MusicOnWall": [(143, 40), (144, 40), (146, 50), (145, 40), (143, 40), (148, 40), (151, 50)],
+    # Music plays (MPRIS, see mascot_music()): headphones on, to the beat, owl-music.png cells 1, 6, 7, 8, 2, 3, 4
+    # (the user, 7 Dec: its wings stay down)
+    "MusicOnWall": [(143, 40), (148, 40), (149, 40), (150, 40), (144, 40), (145, 40), (146, 50)],
 }
 # Just sitting on its branch, now and then a small movement (owl-gren*.png, the user's idea, 6 Nov: like it does
 # things on the floor; no other mascot does anything on a wall yet). Not named *Wall*: --no-climb turns those off
