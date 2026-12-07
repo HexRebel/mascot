@@ -1134,8 +1134,17 @@ bool mascot_sleep(struct mascot *mascot, bool asleep, bool quiet) {
         (mascot->current_behavior == was || mascot->current_behavior == sit ||
          (mascot->current_behavior &&
           (mascot->current_behavior == mascot_behavior_here(mascot, was) ||
-           mascot->current_behavior == mascot_behavior_here(mascot, sit)))))
-      mascot_behavior_next(mascot, 0);
+           mascot->current_behavior == mascot_behavior_here(mascot, sit))))) {
+      // A figure with a Woken behavior shows it on the floor first (Robo is
+      // grumpy), then behaviors are picked as usual
+      const struct mascot_behavior *woken =
+          mascot_prototype_behavior_by_name(mascot->prototype, "Woken");
+      if (woken &&
+          mascot_get_border_type(mascot) == environment_border_type_floor)
+        mascot_set_behavior(mascot, woken);
+      else
+        mascot_behavior_next(mascot, 0);
+    }
     pthread_mutex_unlock(&mascot->tick_lock);
     return true;
   }

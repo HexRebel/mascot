@@ -67,6 +67,8 @@ Enter prototypes index or name to convert (can be comma-separated or A to conver
   hole for a moment. One without it falls from the top as before.
 - A figure can hide an easter egg: an `EasterEgg` behavior (frequency 0, so it is never picked) plays
   once when the mascot is clicked quickly many times on the floor. Robo has one; try it.
+- A figure with a `Woken` behavior (frequency 0) plays it once when it is woken up on the floor (`mascot wake`,
+  a middle click, the menu's Wake up): Robo is grumpy for a moment. One without it gets up as before.
 - Asleep (`mascot sleep`, a middle click), the mascot repeats its own `Sleep` behavior, else
   `LieDown` or `SitDown`. Many packs' `Sleep` gets up again at the end, or rolls along the floor;
   then the import picks a pose that lies still instead (the first part of that `Sleep`, or an action

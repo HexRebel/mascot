@@ -5,6 +5,8 @@ Mascot's versions (`mascotd --version`). Mascot is a fork of
 
 ## 0.8.3 (2026-12-07)
 
+- Robo is grumpy for a moment when he is woken up. Any figure can do it with a `Woken` behavior; see
+  docs/mascots.md.
 - `last_commands` checks a long line of the shell history in linear time: `://x` repeated 20000 times took 3 s.
 - `mascot prototypes export` to a pipe (a FIFO, `/dev/stdout`) gives a whole pack: the last file was cut short.
   And an export to a pipe whose reader stops reading ends when `mascot` is stopped; mascotd's export thread
