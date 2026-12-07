@@ -11,6 +11,8 @@ Mascot's versions (`mascotd --version`). Mascot is a fork of
   waited to write for good.
 - `mascot import` refuses a pack whose manifest is not an object, or whose `name`, `behaviors`, `actions`...
   are not text, with an error; it gave a traceback.
+- A squeezed or clipped mascot's part of its image is kept within the image, so rounding at an odd scale can
+  never make the compositor end mascotd's connection.
 
 ## 0.8.2 (2026-11-11)
 

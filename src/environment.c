@@ -3698,6 +3698,27 @@ static bool environment_subsurface_squeezed(environment_subsurface_t *surface,
   return true;
 }
 
+// A viewport source (buffer pixels, one side) kept within the buffer: one past
+// its edge is a protocol error that ends the connection, and the logical part
+// times a float scale could round a hair past it. wl_fixed counts 1/256 px, so
+// the source is rounded down to that first, and is never empty
+static void environment_source_within(double start, double length,
+                                      uint32_t buffer, double *out_start,
+                                      double *out_length) {
+  if (start < 0)
+    start = 0;
+  double end = (int64_t)((start + length) * 256) / 256.0;
+  start = (int64_t)(start * 256) / 256.0;
+  if (end > buffer)
+    end = buffer;
+  if (start > buffer - 1.0 / 256)
+    start = buffer - 1.0 / 256;
+  if (end < start + 1.0 / 256)
+    end = start + 1.0 / 256;
+  *out_start = start;
+  *out_length = end - start;
+}
+
 bool environment_subsurface_sprite_geometry(environment_subsurface_t *surface,
                                             struct bounding_box *box) {
   if (!surface || !surface->surface || !surface->pose || !surface->env)
@@ -3737,11 +3758,15 @@ environment_subsurface_set_position(environment_subsurface_t *surface,
       environment_subsurface_squeezed(surface, x, y, &drawn, &part)) {
     // Its part (all of it, or clipped) in its box on the layer, squeezed()
     float scale = config_get_mascot_scale() * surface->env->scale;
-    wp_viewport_set_source(surface->viewport,
-                           wl_fixed_from_double(part.x * scale),
-                           wl_fixed_from_double(part.y * scale),
-                           wl_fixed_from_double(part.width * scale),
-                           wl_fixed_from_double(part.height * scale));
+    double source_x, source_y, source_width, source_height;
+    environment_source_within(part.x * scale, part.width * scale,
+                              surface->width, &source_x, &source_width);
+    environment_source_within(part.y * scale, part.height * scale,
+                              surface->height, &source_y, &source_height);
+    wp_viewport_set_source(surface->viewport, wl_fixed_from_double(source_x),
+                           wl_fixed_from_double(source_y),
+                           wl_fixed_from_double(source_width),
+                           wl_fixed_from_double(source_height));
     wp_viewport_set_destination(surface->viewport, drawn.width, drawn.height);
     if (drawn.width != surface->drawn_width ||
         drawn.height != surface->drawn_height || part.x != surface->source_x ||
