@@ -61,7 +61,8 @@ Enter prototypes index or name to convert (can be comma-separated or A to conver
   do them on the wall too: a behavior named like the one on the floor with `OnWall` after it
   (`SitDownOnWall`, `TalkOnWall`, `AnsweredOnWall`, `AsleepOnWall`, `TodoOnWall`...; frequency 0, its
   action's `BorderType` `Wall`) plays there instead. Asked to stay on a wall, a mascot holds on
-  (`HoldOntoWall`) rather than letting go.
+  (`HoldOntoWall`) rather than letting go. While music plays (any MPRIS player but a browser or YouTube),
+  one on a wall with `MusicOnWall` listens there: the owl puts its headphones on. Nothing changes on the floor.
 - A figure with an `Appear` behavior (frequency 0) starts on the floor and plays it when it is summoned
   without a place (`mascot summon Robo`, Super+M) or comes back after the screen was off: Robo peeks out of a
   hole for a moment, the owl climbs out of a tree stump and waves. One without it falls from the top as before.

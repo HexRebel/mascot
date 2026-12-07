@@ -533,6 +533,9 @@ bool mascot_drag_ended(struct mascot* mascot, bool throw); // throw - if true, s
 // Whether it can sit and chat where it is: on the floor, or on a wall with a
 // SitDownOnWall (the owl on its branch)
 bool mascot_chats_here(struct mascot* mascot);
+// Music plays or not (MPRIS, from the bubble): a figure with MusicOnWall listens on a wall
+void mascot_music_playing(bool playing);
+bool mascot_music(struct mascot* mascot);
 // Keeps the mascot sitting (behavior "SitDown") until released; applied right
 // away when on the floor, otherwise once it lands. Returns false if the
 // prototype has no such behavior

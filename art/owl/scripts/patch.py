@@ -9,7 +9,8 @@ in Mascot's repo):
   image for are left out, and mascotd falls back to Talk or SitDown
 - Appear (summoned): climbs out of a tree stump and waves (138-142)
 - dangles whenever it is held up, never pulls itself up
-- on its branch in the screen's side it chats, sleeps and shows the tools there (the *OnWall behaviors)
+- on its branch in the screen's side it chats, sleeps and shows the tools there (the *OnWall behaviors), and listens
+  with headphones on while music plays (MusicOnWall)
 
     patch.py <converted .wlshm> <out .wlshm>
 """
@@ -92,7 +93,8 @@ def anchored(node):
         if node.get("type") == "Frame" and size.get(node.get("image")) not in (None, (128, 128)):
             w, h = size[node["image"]]
             # 13 and 101-120, on its branch in the screen's side: the branch's cut end, at the canvas's left edge
-            on_branch = node["image"] == "shime13.qoi" or 101 <= int(node["image"][5:-4]) <= 131
+            on_branch = node["image"] == "shime13.qoi" or 101 <= int(node["image"][5:-4]) <= 131 \
+                or int(node["image"][5:-4]) in MUSIC
             node["image_anchor_x"], node["image_anchor_y"] = (0 if on_branch else w // 2), h
         for v in node.values():
             anchored(v)
@@ -101,6 +103,7 @@ def anchored(node):
             anchored(v)
 
 
+MUSIC = {143, 144, 145, 146, 148, 151}  # on its branch too (compose.py)
 FUN = {"Whistle": 73, "Wave": 74, "Gem": 75, "Stones": 76, "Read": 77, "Graduate": 79, "Happy": 80, "Dizzy": 100}
 POSES = {"Laurel": 78, "Glasses": 81, "Scroll": 82, "Watch": 83, "Magnify": 84, "Hearts": 85, "Cheer": 86,
          "Knocked": 87, "Puzzled": 88, "Wand": 91, "Drowsy": 92,
@@ -127,6 +130,8 @@ ON_WALL = {
     "FailedOnWall": [(116, 100)], "UnsureOnWall": [(117, 100)], "AlarmOnWall": [(108, 100)],
     "ColdOnWall": [(119, 100)], "ShellOnWall": [(120, 100)],
     "FullPowerOnWall": [(131, 100)],
+    # Music plays (MPRIS, see mascot_music()): headphones on, to the beat, owl-music.png cells 1, 2, 4, 3, 1, 6, 9
+    "MusicOnWall": [(143, 40), (144, 40), (146, 50), (145, 40), (143, 40), (148, 40), (151, 50)],
 }
 # Just sitting on its branch, now and then a small movement (owl-gren*.png, the user's idea, 6 Nov: like it does
 # things on the floor; no other mascot does anything on a wall yet). Not named *Wall*: --no-climb turns those off

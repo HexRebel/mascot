@@ -167,6 +167,7 @@ static void chat_send_to(int fd, const char* line, size_t len);
 static void chat_open(const char* line);
 static void chat_open_menu(const char* line);
 static bool chat_remark(const char* line);
+static void chat_music_all(void);
 static bool chat_sleep_all(bool sleep, bool only_new);
 static void chat_wake_all(void);
 static struct mascot* chat_line_mascot(const char* line);
@@ -213,6 +214,13 @@ static void chat_handle_line(int fd, const char* line)
         struct mascot* mascot = chat_line_mascot(line);
         if (mascot && mascot_stay(mascot, stay))
             INFO("<Mascot:%s:%u> %s", mascot->prototype->name, mascot->id, stay ? "Stays put" : "Walks again");
+        return;
+    }
+    if (strstr(line, "\"event\":\"music\"")) {
+        bool playing = strstr(line, "\"playing\":true") != NULL;
+        INFO("Music %s", playing ? "plays" : "stopped");
+        mascot_music_playing(playing);
+        chat_music_all();
         return;
     }
     if (strstr(line, "\"event\":\"dismiss\"")) {
@@ -886,6 +894,41 @@ static bool chat_remark(const char* line)
 // Puts every mascot (only_new: those that appeared since the last call) to sleep
 // or wakes it up. Not the others again, so one woken with a middle click stays
 // awake. Returns whether any mascot is asleep now
+// Music started or stopped (the bubble asks MPRIS): each mascot that can
+// listen where it is (MusicOnWall on a wall) starts or stops now
+static void chat_music_all(void)
+{
+    struct protocol_server_state* state = protocol_get_server_state();
+    uint32_t ids[256];
+    size_t count = 0;
+
+    // Only the ids: mascot_music() takes the mascot's tick lock, not under these
+    pthread_mutex_lock(&state->environment_mutex);
+    for (uint32_t i = 0, c = list_count(state->environments); i < list_size(state->environments) && c; i++) {
+        environment_t* environment = list_get(state->environments, i);
+        if (!environment) continue;
+        c--;
+        pthread_mutex_t* mutex = NULL;
+        struct list* mascots = environment_mascot_list(environment, &mutex);
+        if (!mascots) continue;
+        pthread_mutex_lock(mutex);
+        for (size_t j = 0; j < list_size(mascots) && count < sizeof(ids) / sizeof(*ids); j++) {
+            struct mascot* mascot = list_get(mascots, j);
+            if (mascot) ids[count++] = mascot->id;
+        }
+        pthread_mutex_unlock(mutex);
+    }
+    pthread_mutex_unlock(&state->environment_mutex);
+
+    for (size_t i = 0; i < count; i++) {
+        struct mascot* mascot = chat_find_mascot(ids[i]);
+        if (mascot && mascot_music(mascot))
+            INFO("<Mascot:%s:%u> %s", mascot->prototype->name, mascot->id,
+                 mascot->current_behavior && !strcmp(mascot->current_behavior->name, "MusicOnWall")
+                     ? "Listens to the music" : "Stops listening");
+    }
+}
+
 static bool chat_sleep_all(bool sleep, bool only_new)
 {
     struct protocol_server_state* state = protocol_get_server_state();

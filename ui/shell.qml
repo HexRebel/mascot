@@ -97,6 +97,7 @@ ShellRoot {
             console.info("mascot-bubble:", connected ? "connected to" : "disconnected from", path);
             if (connected) {
                 root.wasConnected = true;
+                root.sendMusic();
                 return;
             }
             // The daemon went away or turned chat off (CHAT_ENABLED=false)
@@ -107,6 +108,25 @@ ShellRoot {
             if (root.managed)
                 Qt.quit();
         }
+    }
+
+    // Music plays (MPRIS): the daemon lets a mascot that can listen do so on its
+    // branch. Told when it changes and whenever we connect
+    Loader {
+        id: music
+
+        source: "Music.qml"
+        onStatusChanged: {
+            if (status === Loader.Error)
+                console.warn("mascot-bubble: no MPRIS (Quickshell.Services.Mpris): the owl does not listen to music");
+        }
+    }
+
+    readonly property bool musicPlaying: music.item?.playing ?? false
+    onMusicPlayingChanged: sendMusic()
+
+    function sendMusic(): void {
+        root.send({ event: "music", playing: root.musicPlaying });
     }
 
     // Started by hand, the daemon may start after us or be restarted; keep trying

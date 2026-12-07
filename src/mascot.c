@@ -18,6 +18,7 @@
     along with this program; if not, see <https://www.gnu.org/licenses/>.
 */
 
+#include <stdatomic.h>
 #include "mascot.h"
 #include "config.h"
 #include "environment.h"
@@ -631,6 +632,21 @@ static enum mascot_tick_result mascot_action_get_next(struct mascot *mascot,
 }
 
 // Behavior iterator
+// Whether music plays (the bubble asks MPRIS, see "music" in chat.c)
+static atomic_bool music_playing = false;
+
+// What a mascot plays while music plays, where it is: its MusicOnWall on a
+// wall, else NULL (nothing on the floor, the user's choice). Not while it
+// chats, sleeps or is held. Caller holds tick_lock
+static const struct mascot_behavior *
+mascot_music_here(struct mascot *mascot) {
+  if (!atomic_load(&music_playing) || mascot->dragged ||
+      mascot->chat_behavior || mascot->sleep_behavior || mascot->asleep ||
+      mascot_get_border_type(mascot) != environment_border_type_wall)
+    return NULL;
+  return mascot_prototype_behavior_by_name(mascot->prototype, "MusicOnWall");
+}
+
 enum mascot_tick_result mascot_behavior_next(struct mascot *mascot,
                                              uint32_t tick) {
 
@@ -658,6 +674,14 @@ enum mascot_tick_result mascot_behavior_next(struct mascot *mascot,
   here = mascot_behavior_here(mascot, mascot->sleep_behavior);
   if (mascot->sleep_behavior && !mascot->chat_behavior && here) {
     mascot_set_behavior(mascot, here);
+    return mascot_tick_ok;
+  }
+
+  // Music plays: on a wall a figure with MusicOnWall listens there (the owl on
+  // its branch, headphones on), staying put too; see mascot_music()
+  const struct mascot_behavior *music = mascot_music_here(mascot);
+  if (music) {
+    mascot_set_behavior(mascot, music);
     return mascot_tick_ok;
   }
 
@@ -974,6 +998,27 @@ bool mascot_chats_here(struct mascot *mascot) {
                                                             "SitDown")) != NULL;
   pthread_mutex_unlock(&mascot->tick_lock);
   return here;
+}
+
+void mascot_music_playing(bool playing) { atomic_store(&music_playing, playing); }
+
+// Music started or stopped: one on a wall that can listen starts now; one
+// listening stops now. Returns whether it changed what it does
+bool mascot_music(struct mascot *mascot) {
+  pthread_mutex_lock(&mascot->tick_lock);
+  const struct mascot_behavior *music = mascot_music_here(mascot);
+  const struct mascot_behavior *listening =
+      mascot_prototype_behavior_by_name(mascot->prototype, "MusicOnWall");
+  bool changed = false;
+  if (music && mascot->current_behavior != music) {
+    mascot_set_behavior(mascot, music);
+    changed = true;
+  } else if (!music && listening && mascot->current_behavior == listening) {
+    mascot_behavior_next(mascot, 0);
+    changed = true;
+  }
+  pthread_mutex_unlock(&mascot->tick_lock);
+  return changed;
 }
 
 bool mascot_chat_hold(struct mascot *mascot, bool hold) {

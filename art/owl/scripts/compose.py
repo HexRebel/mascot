@@ -365,6 +365,22 @@ branch2 = branch_sheet("owl-branch2.png", 6, 1)
 gren = branch_sheet("owl-gren.png", 3, 1, branch2.grow)
 gren2 = branch_sheet("owl-gren2.png", 3, 1, branch2.grow)
 gren3 = branch_sheet("owl-gren3.png", 3, 1, branch2.grow)
+# owl-music.png (the user's "musik.png", 7 Dec, Nano Banana from skabelon-gren.png and a cell of an earlier sheet for
+# the headphones): listening to music on its branch (MusicOnWall). Same branch, so branch2's factor
+_music = branch_sheet("owl-music.png", 3, 1, branch2.grow)
+
+
+def unpurpled(im):
+    """owl-music.png draws its outline dark purple (33, 0, 11), not brown: cut() took it for the edge against the
+    magenta and made it half see-through. Its dark px lose their blue tint first"""
+    a = np.asarray(im.convert("RGB")).astype(int)
+    dark = a.sum(-1) < 200
+    a[..., 2] = np.where(dark, np.minimum(a[..., 2], a[..., 1]), a[..., 2])
+    return Image.fromarray(a.astype(np.uint8))
+
+
+def music(n):
+    return _music(n, unpurpled)
 
 
 def branch_like(im, like):
@@ -551,6 +567,7 @@ frames.update({
     128: gren2(7),      # eyes shut, smiling, content
     129: gren(8),       # wings out, a stretch
     130: gren(9),       # looking up
+    **{142 + n: music(n) for n in (1, 2, 3, 4, 6, 9)},  # listening to music (MusicOnWall; 5, 7, 8 not used: the user, 7 Dec)
     131: branch2(7),    # a pilot's cap and goggles: the CPU on full power (FullPowerOnWall; the user, 6 Nov)
 })
 
@@ -561,7 +578,8 @@ frames.update({
 # turned, see as_drawn()), but the sheets draw it on the floor looking right: thrown to the right it flew and landed
 # looking right and then stood looking left (the user, 6 Nov). So every floor image is turned to look left, but the
 # zzz (47, 56: readable, never mirrored) and held up (5-10, 90: the swing the user chose)
-FACING_RIGHT = set(frames) - {13} - set(range(101, 132)) - {4, 22, 37, 18, 61, 62, 63, 64, 65, 66, 67, 68, 94, 69} - {47, 56} - {5, 6, 7, 8, 9, 10, 90}
+MUSIC = {143, 144, 145, 146, 148, 151}  # on its branch too, listening to music
+FACING_RIGHT = set(frames) - {13} - set(range(101, 132)) - MUSIC - {4, 22, 37, 18, 61, 62, 63, 64, 65, 66, 67, 68, 94, 69} - {47, 56} - {5, 6, 7, 8, 9, 10, 90}
 for n in FACING_RIGHT:
     frames[n] = frames[n].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
 CW = max(im.width for im in frames.values()) + 1 & ~1
@@ -569,7 +587,7 @@ CH = max(im.height for im in frames.values())
 for n, im in frames.items():
     c = Image.new("RGBA", (CW, CH))
     # (13: the branch's cut end on the canvas's left edge, its anchor)
-    c.alpha_composite(im, (0 if n == 13 or 101 <= n <= 131 else CW // 2 - im.width // 2, CH - im.height))
+    c.alpha_composite(im, (0 if n == 13 or 101 <= n <= 131 or n in MUSIC else CW // 2 - im.width // 2, CH - im.height))
     frames[n] = c
 # 126 (gren3.png's looking down) with the tail of the others: 101's, under its wing to the left of its feet, where
 # gren3.png draws only a round stub (the user, 6 Nov). Its own belly and feet stay
