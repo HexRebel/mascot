@@ -121,6 +121,8 @@ static struct mascot* chat_find_mascot(uint32_t id)
     return mascot;
 }
 
+static void chat_music_all(void);
+
 static void chat_release_held(void)
 {
     if (held_mascot_id == -1) return;
@@ -140,7 +142,12 @@ static void chat_remove_client(int index)
     close(clients[index].fd);
     clients[index] = clients[--client_count];
     // No bubble left to talk to the held mascot
-    if (!client_count) chat_release_held();
+    // No bubble left to say when the music stops: an owl would listen on for good
+    if (!client_count) {
+        chat_release_held();
+        mascot_music_playing(false);
+        chat_music_all();
+    }
 }
 
 int chat_accept(void)
@@ -167,7 +174,6 @@ static void chat_send_to(int fd, const char* line, size_t len);
 static void chat_open(const char* line);
 static void chat_open_menu(const char* line);
 static bool chat_remark(const char* line);
-static void chat_music_all(void);
 static bool chat_sleep_all(bool sleep, bool only_new);
 static void chat_wake_all(void);
 static struct mascot* chat_line_mascot(const char* line);
