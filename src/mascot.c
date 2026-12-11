@@ -635,12 +635,21 @@ static enum mascot_tick_result mascot_action_get_next(struct mascot *mascot,
 // Whether music plays (the bubble asks MPRIS, see "music" in chat.c)
 static atomic_bool music_playing = false;
 
+// Being petted (a hotspot) or sent away (its dismiss action): music or waking
+// up does not cut in. Caller holds tick_lock
+static bool mascot_busy(const struct mascot *mascot) {
+  return mascot->hotspot_active ||
+         (mascot->prototype->dismiss_action &&
+          mascot->current_action.action ==
+              mascot->prototype->dismiss_action);
+}
+
 // What a mascot plays while music plays, where it is: its MusicOnWall on a
 // wall, else NULL (nothing on the floor, the user's choice). Not while it
-// chats, sleeps or is held. Caller holds tick_lock
+// chats, sleeps, is held or busy. Caller holds tick_lock
 static const struct mascot_behavior *
 mascot_music_here(struct mascot *mascot) {
-  if (!atomic_load(&music_playing) || mascot->dragged ||
+  if (!atomic_load(&music_playing) || mascot->dragged || mascot_busy(mascot) ||
       mascot->chat_behavior || mascot->sleep_behavior || mascot->asleep ||
       mascot_get_border_type(mascot) != environment_border_type_wall)
     return NULL;
@@ -993,9 +1002,12 @@ static void mascot_chat_switch(struct mascot *mascot,
 // wall with a SitDownOnWall (the owl on its branch); not while dragged
 bool mascot_chats_here(struct mascot *mascot) {
   pthread_mutex_lock(&mascot->tick_lock);
-  bool here = mascot_behavior_here(
-                  mascot, mascot_prototype_behavior_by_name(mascot->prototype,
-                                                            "SitDown")) != NULL;
+  // A figure without SitDown chats on the floor (it cannot sit on a wall)
+  const struct mascot_behavior *sit =
+      mascot_prototype_behavior_by_name(mascot->prototype, "SitDown");
+  bool here = sit ? mascot_behavior_here(mascot, sit) != NULL
+                  : !mascot->dragged && mascot_get_border_type(mascot) ==
+                                            environment_border_type_floor;
   pthread_mutex_unlock(&mascot->tick_lock);
   return here;
 }
@@ -1013,7 +1025,8 @@ bool mascot_music(struct mascot *mascot) {
   if (music && mascot->current_behavior != music) {
     mascot_set_behavior(mascot, music);
     changed = true;
-  } else if (!music && listening && mascot->current_behavior == listening) {
+  } else if (!music && listening && mascot->current_behavior == listening &&
+             !mascot_busy(mascot)) {
     mascot_behavior_next(mascot, 0);
     changed = true;
   }
@@ -1187,6 +1200,7 @@ bool mascot_sleep(struct mascot *mascot, bool asleep, bool quiet) {
     const struct mascot_behavior *sit =
         mascot_prototype_behavior_by_name(mascot->prototype, "SitDown");
     if (was && !mascot->chat_behavior && !mascot->dragged &&
+        !mascot_busy(mascot) &&
         (mascot->current_behavior == was || mascot->current_behavior == sit ||
          (mascot->current_behavior &&
           (mascot->current_behavior == mascot_behavior_here(mascot, was) ||
