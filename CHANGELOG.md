@@ -3,7 +3,7 @@
 Mascot's versions (`mascotd --version`). Mascot is a fork of
 [wl_shimeji](https://github.com/CluelessCatBurger/wl_shimeji), which was at 0.0.2 when it forked.
 
-## 0.8.3 (2026-12-07)
+## 0.8.3 (2026-12-11)
 
 - A reminder due while the owl sits on its branch in the screen's side is shown: the bubble opens there and the
   owl holds up its pocket watch. Before, the bubble waited for it to land, and it never did.
