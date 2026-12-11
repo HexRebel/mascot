@@ -383,6 +383,47 @@ def music(n):
     return _music(n, unpurpled)
 
 
+def biggest(mask, n):
+    """mask's n biggest connected pieces"""
+    lab, sizes = np.zeros(mask.shape, int), []
+    for y, x in zip(*np.nonzero(mask)):
+        if lab[y, x]:
+            continue
+        k, todo, count = len(sizes) + 1, [(y, x)], 0
+        lab[y, x] = k
+        while todo:
+            a, b = todo.pop()
+            count += 1
+            for p, q in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
+                if 0 <= p < mask.shape[0] and 0 <= q < mask.shape[1] and mask[p, q] and not lab[p, q]:
+                    lab[p, q] = k
+                    todo.append((p, q))
+        sizes.append(count)
+    return np.isin(lab, np.argsort(sizes)[-n:] + 1)
+
+
+def eye_shadows(im):
+    """owl-music.png cell 2 (144) with cell 3's (145) eye shadows: cell 2 draws them only above its eyes, cell 3 a
+    round patch around each eye, under it too (the user, 11 Dec: they should be the same). Cell 3's patches, their
+    holes (its arcs) filled, darken cell 2's lighter face in them to cell 3's tone; its arcs stay as drawn"""
+    A = np.asarray(im.convert("RGB")).astype(float)
+    B = np.asarray(cell("owl-music.png", 3, 0, 2)[0].convert("RGB").resize(im.size)).astype(float)
+    sA, sB = A.sum(-1), B.sum(-1)
+    win = np.zeros(sA.shape, bool)
+    win[140:350, 190:550] = True  # the face, not the headphones
+    disc = biggest(win & (sB > 495) & (sB < 575), 2)
+    m = Image.fromarray((disc * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))
+    disc = np.asarray(m) > 0
+    shade = B[disc & (sB > 495) & (sB < 575)].mean(0)
+    light = A[disc & (sA > 575)].mean(0)
+    soft = np.asarray(Image.fromarray((disc * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))) / 255
+    arcs = np.clip((sA - 250) / (light.sum() - 250), 0, 1)  # its dark arcs stay, their soft edges a little
+    need = np.clip((sA - shade.sum()) / (light.sum() - shade.sum()), 0, 1)  # above its eyes it has them already
+    out = A + (shade - light)[None, None, :] * (arcs * soft * need)[..., None]
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+
+
+
 def branch_like(im, like):
     """im with nothing under its branch but what like has there: below the branch's bottom edge, every pixel like's.
     gren3.png's looking down draws its tail hanging under the branch, which no other frame has (its branch is the
@@ -567,7 +608,8 @@ frames.update({
     128: gren2(7),      # eyes shut, smiling, content
     129: gren(8),       # wings out, a stretch
     130: gren(9),       # looking up
-    **{142 + n: music(n) for n in (2, 3, 4, 6, 7, 8)},  # listening to music (MusicOnWall; 5 and 9, wings up, not used: the user, 7 Dec; 1 neither, 11 Dec)
+    **{142 + n: music(n) for n in (3, 4, 6, 7, 8)},  # listening to music (MusicOnWall; 5 and 9, wings up, not used: the user, 7 Dec; 1 neither, 11 Dec)
+    144: _music(2, lambda im: unpurpled(eye_shadows(im))),  # with 145's eye shadows (11 Dec)
     131: branch2(7),    # a pilot's cap and goggles: the CPU on full power (FullPowerOnWall; the user, 6 Nov)
 })
 
