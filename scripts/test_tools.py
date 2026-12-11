@@ -463,6 +463,8 @@ class Files(unittest.TestCase):
             tools.looks_secret(line)
             self.assertLess(time.monotonic() - started, 1, name)
         self.assertTrue(tools.looks_secret("git clone https://me:hunter2@example.org/repo"))
+        # a slash in the password too: url_secrets() catches it where SECRET_WORDS stops at the slash
+        self.assertTrue(tools.looks_secret("git clone https://me:pa/ss1@example.org/repo"))
         # A whole MiB of them, as search_file reads
         self.write("slow.txt", "\n".join(slow.values())[:1024 * 1024] + "\n")
         started = time.monotonic()
