@@ -567,7 +567,7 @@ frames.update({
     128: gren2(7),      # eyes shut, smiling, content
     129: gren(8),       # wings out, a stretch
     130: gren(9),       # looking up
-    **{142 + n: music(n) for n in (1, 2, 3, 4, 6, 7, 8)},  # listening to music (MusicOnWall; 5 and 9, wings up, not used: the user, 7 Dec)
+    **{142 + n: music(n) for n in (2, 3, 4, 6, 7, 8)},  # listening to music (MusicOnWall; 5 and 9, wings up, not used: the user, 7 Dec; 1 neither, 11 Dec)
     131: branch2(7),    # a pilot's cap and goggles: the CPU on full power (FullPowerOnWall; the user, 6 Nov)
 })
 
@@ -578,7 +578,7 @@ frames.update({
 # turned, see as_drawn()), but the sheets draw it on the floor looking right: thrown to the right it flew and landed
 # looking right and then stood looking left (the user, 6 Nov). So every floor image is turned to look left, but the
 # zzz (47, 56: readable, never mirrored) and held up (5-10, 90: the swing the user chose)
-MUSIC = {143, 144, 145, 146, 148, 149, 150}  # on its branch too, listening to music
+MUSIC = {144, 145, 146, 148, 149, 150}  # on its branch too, listening to music
 FACING_RIGHT = set(frames) - {13} - set(range(101, 132)) - MUSIC - {4, 22, 37, 18, 61, 62, 63, 64, 65, 66, 67, 68, 94, 69} - {47, 56} - {5, 6, 7, 8, 9, 10, 90}
 for n in FACING_RIGHT:
     frames[n] = frames[n].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
