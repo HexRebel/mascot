@@ -5,7 +5,7 @@ sikkerhedsgennemgangen, som også gennemgår dette).
 
 ## Hvorfor
 
-Brian (testperson, CachyOS, `yay -S mascot`) ledte i terminalen efter, hvordan man sætter Mascot op: `mascot
+Testpersonen (CachyOS, `yay -S mascot`) ledte i terminalen efter, hvordan man sætter Mascot op: `mascot
 --help`, `mascot --help all`. Terminalen siger kun "tap the mascot to set it up"; resten sker i boblen (guiden fra
 0.7.0), og kun for Ollama. Han nævnte Astros `npm create astro` som eksempel (`~/hyprshots/eksempel.png`): ét
 program spørger trin for trin, viser svarene, slutter med "next" og en lille maskot (Houston).
